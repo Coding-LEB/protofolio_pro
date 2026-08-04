@@ -1,4 +1,5 @@
 use std::sync::Arc;
+
 use axum::http::{HeaderValue, Method};
 use axum::http::header::{ACCEPT, AUTHORIZATION, CONTENT_TYPE};
 use axum::Router;
@@ -8,6 +9,7 @@ use tokio::net::TcpListener;
 use tower_http::cors::CorsLayer;
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::filter::LevelFilter;
+
 use crate::config::app_state::AppState;
 use crate::config::config::Config;
 use crate::config::db_client::DbClient;
@@ -15,6 +17,7 @@ use crate::routes::api_routes::create_api_router;
 
 mod config;
 mod routes;
+pub mod entity;
 
 #[tokio::main]
 async fn main() {

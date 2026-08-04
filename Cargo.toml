@@ -21,3 +21,4 @@ jsonwebtoken = { version = "10.2.0", features = ["rust_crypto"] }
 axum-extra = {version = "0.12.2", features = ["cookie"]}
 time = "0.3.41"
 dotenvy = "0.15.7"
+tracing = "0.1.44"
