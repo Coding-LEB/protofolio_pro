@@ -1,16 +1,37 @@
 use std::sync::Arc;
-use axum::{
-    routing::get,
-    Router,
-};
+use axum::{middleware, routing::get, Extension, Router};
 use crate::config::app_state::AppState;
+use crate::entity::dtos::user_dto::AuthenticatedUser;
 use crate::entity::responses::general_response::GeneralResponse;
+use crate::handlers::auth_handler::auth_handler;
+use crate::middleware::auth_middleware::auth_middleware;
 
-pub fn create_api_router() -> Router<Arc<AppState>> {
+pub fn protected_handler(app_state: Arc<AppState>) -> Router<Arc<AppState>> {
     Router::new()
+        .route("/health", get(protected_health))
+        .layer(
+            middleware::from_fn_with_state(
+                app_state,
+                auth_middleware,
+            ),
+        )
+}
+
+pub fn create_api_router(app_state: Arc<AppState>) -> Router<Arc<AppState>> {
+    Router::new()
+        .nest("/auth", auth_handler())
         .route("/health", get(health_check))
+        .nest("/protected", protected_handler(app_state.clone()))
 }
 
 async fn health_check() -> GeneralResponse {
     GeneralResponse::success("AF_Forge API is running")
+}
+
+async fn protected_health(
+    Extension(_user): Extension<AuthenticatedUser>,
+) -> GeneralResponse {
+    GeneralResponse::success(
+        "Authenticated request accepted",
+    )
 }

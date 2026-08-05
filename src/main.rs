@@ -14,10 +14,16 @@ use crate::config::app_state::AppState;
 use crate::config::config::Config;
 use crate::config::db_client::DbClient;
 use crate::routes::api_routes::create_api_router;
+use crate::utils::bootstrap;
 
 mod config;
 mod routes;
 pub mod entity;
+pub mod utils;
+pub mod repositories;
+pub mod services;
+pub mod handlers;
+pub mod middleware;
 
 #[tokio::main]
 async fn main() {
@@ -29,7 +35,7 @@ async fn main() {
     dotenv().expect("Failed to load .env file");
     //endregion
 
-    //region Config, Pool, DB Client and App State
+    //region Config, Pool, DB Client, Default User and App State
     let config = Config::from_env();
 
     let pool = PgPoolOptions::new()
@@ -39,6 +45,13 @@ async fn main() {
         .expect("Failed to connect to PostgreSQL");
 
     let db_client = DbClient::new(pool);
+
+    bootstrap::ensure_initial_owner(
+        &config,
+        &db_client,
+    )
+        .await
+        .expect("Failed to create initial owner");
 
     let app_state = Arc::new(AppState {
         config: config.clone(),
@@ -72,7 +85,10 @@ async fn main() {
 
     //region Router
     let app = Router::<Arc<AppState>>::new()
-        .nest("/api/v1", create_api_router())
+        .nest(
+            "/api/v1",
+            create_api_router(app_state.clone()),
+        )
         .layer(cors)
         .layer(TraceLayer::new_for_http())
         .with_state(app_state);
@@ -88,7 +104,6 @@ async fn main() {
 
     //region Running App
     println!("Server is running on http://localhost:{}", config.port);
-    println!("Health endpoint: http://localhost:{}/api/v1/health", config.port);
 
     axum::serve(listener, app)
         .await
