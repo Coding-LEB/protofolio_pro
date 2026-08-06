@@ -3,3 +3,4 @@ pub mod auth_dto;
 pub mod authorization_dto;
 pub mod filter_dto;
 pub mod media_dto;
+pub mod role_dto;
