@@ -1,3 +1,5 @@
+use std::path::Path;
+use tokio::fs;
 use validator::Validate;
 use uuid::Uuid;
 
@@ -193,6 +195,56 @@ impl<'a> UserService<'a> {
             return Err(AppError::not_found(
                 ResponseMessage::NotFound,
             ));
+        }
+
+        Ok(GeneralResponse::success(
+            ResponseMessage::ProcessComplete,
+        ))
+    }
+
+    pub async fn update_avatar(
+        &self,
+        user_id: Uuid,
+        avatar_path: String,
+    ) -> Result<GeneralResponse, AppError> {
+        let user = self
+            .db_client
+            .find_user_by_id(user_id)
+            .await?
+            .ok_or_else(|| {
+                AppError::not_found(
+                    ResponseMessage::NotFound,
+                )
+            })?;
+
+        let old_avatar = user.avatar.clone();
+
+        let updated = self
+            .db_client
+            .update_user_avatar(
+                user_id,
+                &avatar_path,
+            )
+            .await?;
+
+        if !updated {
+            let _ = fs::remove_file(Path::new(&avatar_path)).await;
+
+            return Err(AppError::not_found(
+                ResponseMessage::NotFound,
+            ));
+        }
+
+        if let Some(old_avatar_path) = old_avatar {
+            if old_avatar_path != avatar_path {
+                if let Err(error) = fs::remove_file(Path::new(&old_avatar_path)).await
+                {
+                    tracing::warn!(
+                    "Failed to remove old avatar: {:?}",
+                    error
+                );
+                }
+            }
         }
 
         Ok(GeneralResponse::success(

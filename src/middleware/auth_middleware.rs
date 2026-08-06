@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use axum::{extract::{Request, State}, http::header, middleware, middleware::Next, response::Response, Router};
+use axum::{extract::{Request, State}, http::header, middleware::Next, response::Response};
 use axum_extra::extract::CookieJar;
 
 use crate::{
@@ -66,15 +66,3 @@ pub async fn auth_middleware(
     Ok(next.run(request).await)
 }
 
-
-pub fn protect_router(
-    router: Router<Arc<AppState>>,
-    app_state: Arc<AppState>,
-) -> Router<Arc<AppState>> {
-    router.layer(
-        middleware::from_fn_with_state(
-            app_state,
-            auth_middleware,
-        ),
-    )
-}

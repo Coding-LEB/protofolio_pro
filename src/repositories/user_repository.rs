@@ -69,6 +69,12 @@ pub trait UserRepository {
         &self,
         user_id: Uuid,
     ) -> Result<bool, SqlxError>;
+
+    async fn update_user_avatar(
+        &self,
+        user_id: Uuid,
+        avatar_path: &str,
+    ) -> Result<bool, SqlxError>;
 }
 
 #[async_trait]
@@ -311,6 +317,27 @@ impl UserRepository for DbClient {
             WHERE id = $1
             "#,
         )
+            .bind(user_id)
+            .execute(&self.pool)
+            .await?;
+
+        Ok(result.rows_affected() > 0)
+    }
+
+    async fn update_user_avatar(
+        &self,
+        user_id: Uuid,
+        avatar_path: &str,
+    ) -> Result<bool, SqlxError> {
+        let result = sqlx::query(
+            r#"
+                UPDATE users SET
+                    avatar = $1,
+                    updated_at = NOW()
+                WHERE id = $2
+            "#,
+        )
+            .bind(avatar_path)
             .bind(user_id)
             .execute(&self.pool)
             .await?;

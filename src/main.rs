@@ -13,6 +13,7 @@ use tracing_subscriber::filter::LevelFilter;
 use crate::config::app_state::AppState;
 use crate::config::config::Config;
 use crate::config::db_client::DbClient;
+use crate::media::upload_config::ensure_upload_directories;
 use crate::routes::api_routes::create_api_router;
 use crate::utils::bootstrap;
 
@@ -24,6 +25,7 @@ pub mod repositories;
 pub mod services;
 pub mod handlers;
 pub mod middleware;
+pub mod media;
 
 #[tokio::main]
 async fn main() {
@@ -37,6 +39,9 @@ async fn main() {
 
     //region Config, Pool, DB Client, Default User and App State
     let config = Config::from_env();
+
+    ensure_upload_directories()
+        .expect("Failed to create upload directories");
 
     let pool = PgPoolOptions::new()
         .max_connections(10)

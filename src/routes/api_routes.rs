@@ -1,11 +1,22 @@
 use std::sync::Arc;
-use axum::{ Router};
+use axum::{middleware, Router};
 use crate::config::app_state::AppState;
 use crate::handlers::auth_handler::auth_handler;
 use crate::handlers::user_handler::user_handler;
-use crate::middleware::auth_middleware::{ protect_router};
+use crate::middleware::auth_middleware::{auth_middleware};
 
 
+fn protect_router(
+    router: Router<Arc<AppState>>,
+    app_state: Arc<AppState>,
+) -> Router<Arc<AppState>> {
+    router.layer(
+        middleware::from_fn_with_state(
+            app_state,
+            auth_middleware,
+        ),
+    )
+}
 
 pub fn create_api_router(app_state: Arc<AppState>) -> Router<Arc<AppState>> {
     Router::new()

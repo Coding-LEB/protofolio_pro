@@ -19,74 +19,89 @@ pub enum ResponseMessage {
     UniqueConstraintViolation,
     PasswordTooShort(usize),
     PasswordTooLong(usize),
+    InvalidFileType,
+    FileTooLarge,
+    FileStorageError,
 }
 
 impl ResponseMessage {
     pub fn message(&self) -> String {
         match self {
             Self::ProcessComplete => {
-                "اكتملت العملية بنجاح.".to_string()
+                "Operation completed successfully.".to_string()
             }
             Self::CreatedSuccessfully => {
-                "تم إنشاء السجل بنجاح.".to_string()
+                "Record created successfully.".to_string()
             }
             Self::NotFound => {
-                "المورد غير موجود.".to_string()
+                "Resource not found.".to_string()
             }
             Self::ServerError => {
-                "حدث خطأ داخلي في الخادم.".to_string()
+                "An internal server error occurred.".to_string()
             }
             Self::BadRequest => {
-                "الطلب غير صالح.".to_string()
+                "The request is invalid.".to_string()
             }
             Self::WrongCredentials => {
-                "البريد الإلكتروني أو كلمة المرور غير صحيحة.".to_string()
+                "Invalid email or password.".to_string()
             }
             Self::PermissionDenied => {
-                "ليس لديك صلاحية لتنفيذ هذا الإجراء.".to_string()
+                "You do not have permission to perform this action.".to_string()
             }
             Self::TokenNotProvided => {
-                "رمز المصادقة غير موجود.".to_string()
+                "Authentication token was not provided.".to_string()
             }
             Self::InvalidToken => {
-                "رمز المصادقة غير صالح أو منتهي الصلاحية.".to_string()
+                "Authentication token is invalid or expired.".to_string()
             }
             Self::UserNoLongerExists => {
-                "المستخدم لم يعد موجودًا.".to_string()
+                "The user no longer exists.".to_string()
             }
             Self::EmptyPassword => {
-                "لا يمكن أن تكون كلمة المرور فارغة.".to_string()
+                "Password cannot be empty.".to_string()
             }
             Self::HashingError => {
-                "حدث خطأ أثناء تشفير كلمة المرور.".to_string()
+                "An error occurred while hashing the password.".to_string()
             }
             Self::InvalidHashFormat => {
-                "تنسيق كلمة المرور المشفرة غير صالح.".to_string()
+                "The password hash format is invalid.".to_string()
             }
             Self::DatabaseError => {
-                "حدث خطأ أثناء التعامل مع قاعدة البيانات.".to_string()
+                "A database error occurred.".to_string()
             }
             Self::UniqueConstraintViolation => {
-                "هذا السجل موجود بالفعل.".to_string()
+                "This record already exists.".to_string()
             }
             Self::PasswordTooShort(minimum) => {
                 format!(
-                    "يجب أن تتكون كلمة المرور من {} أحرف على الأقل.",
+                    "Password must be at least {} characters long.",
                     minimum
                 )
             }
             Self::PasswordTooLong(maximum) => {
                 format!(
-                    "يجب ألا يتجاوز طول كلمة المرور {} حرفًا.",
+                    "Password must not exceed {} characters.",
                     maximum
                 )
+            }
+            Self::InvalidFileType => {
+                "Invalid file type.".to_string()
+            }
+            Self::FileTooLarge => {
+                "File size exceeds the allowed limit.".to_string()
+            }
+            Self::FileStorageError => {
+                "Failed to store the file.".to_string()
             }
         }
     }
 }
 
 impl fmt::Display for ResponseMessage {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(
+        &self,
+        formatter: &mut fmt::Formatter<'_>,
+    ) -> fmt::Result {
         formatter.write_str(&self.message())
     }
 }
