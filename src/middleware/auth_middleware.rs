@@ -1,11 +1,6 @@
 use std::sync::Arc;
 
-use axum::{
-    extract::{Request, State},
-    http::header,
-    middleware::Next,
-    response::Response,
-};
+use axum::{extract::{Request, State}, http::header, middleware, middleware::Next, response::Response, Router};
 use axum_extra::extract::CookieJar;
 
 use crate::{
@@ -13,7 +8,7 @@ use crate::{
     repositories::user_repository::UserRepository,
     utils::token::decode_access_token,
 };
-use crate::entity::dtos::user_dto::AuthenticatedUser;
+use crate::entity::dtos::user_dto::UserDto;
 use crate::entity::responses::app_error::AppError;
 use crate::entity::responses::response_message::ResponseMessage;
 
@@ -66,7 +61,20 @@ pub async fn auth_middleware(
 
     request
         .extensions_mut()
-        .insert(AuthenticatedUser::from(user));
+        .insert(UserDto::from(user));
 
     Ok(next.run(request).await)
+}
+
+
+pub fn protect_router(
+    router: Router<Arc<AppState>>,
+    app_state: Arc<AppState>,
+) -> Router<Arc<AppState>> {
+    router.layer(
+        middleware::from_fn_with_state(
+            app_state,
+            auth_middleware,
+        ),
+    )
 }

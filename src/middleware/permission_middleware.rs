@@ -9,7 +9,7 @@ use axum::{
 
 use crate::{
     config::app_state::AppState,
-    entity::dtos::user_dto::AuthenticatedUser,
+    entity::dtos::user_dto::UserDto,
     services::authorization_service::AuthorizationService,
     entity:: {
         responses:: {
@@ -24,7 +24,7 @@ pub struct RequirePermission(pub &'static str);
 
 pub async fn permission_middleware(
     State(app_state): State<Arc<AppState>>,
-    Extension(user): Extension<AuthenticatedUser>,
+    Extension(user): Extension<UserDto>,
     Extension(required_permission): Extension<RequirePermission>,
     request: Request,
     next: Next,

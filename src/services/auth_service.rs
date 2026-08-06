@@ -12,9 +12,10 @@ use crate::{
     utils::password::hash_password,
 };
 use crate::config::config::Config;
-use crate::entity::dtos::auth_dto::{LoginDto, LoginResponseDto};
+use crate::entity::dtos::auth_dto::{CurrentUserResponseDto, LoginDto, LoginResponseDto};
 use crate::entity::responses::app_error::AppError;
 use crate::entity::responses::response_message::ResponseMessage;
+use crate::services::authorization_service::AuthorizationService;
 use crate::utils::password::verify_password;
 use crate::utils::token::create_access_token;
 
@@ -115,4 +116,21 @@ impl<'a> AuthService<'a> {
         })
     }
 
+    pub async fn get_current_user(
+        &self,
+        user: UserDto,
+    ) -> Result<CurrentUserResponseDto, AppError> {
+        let authorization_service =
+            AuthorizationService::new(self.db_client);
+
+        let authorization = authorization_service
+            .get_user_authorization(user.id)
+            .await?;
+
+        Ok(CurrentUserResponseDto {
+            user,
+            role: authorization.role_name,
+            permissions: authorization.permissions,
+        })
+    }
 }

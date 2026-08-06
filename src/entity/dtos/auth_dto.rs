@@ -43,3 +43,12 @@ pub struct LoginResponseDto {
     pub token: String,
     pub user: UserDto,
 }
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CurrentUserResponseDto {
+    pub user: UserDto,
+    pub role: Option<String>,
+    pub permissions: Vec<String>,
+}
+

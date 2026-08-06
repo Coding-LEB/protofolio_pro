@@ -1,11 +1,7 @@
 use std::sync::Arc;
 
-use axum::{
-    Json,
-    Router,
-    extract::State,
-    routing::post,
-};
+use axum::{Json, Router, extract::State, routing::post, Extension, middleware};
+use axum::routing::get;
 use axum_extra::extract::cookie::{Cookie, SameSite};
 use axum_extra::extract::CookieJar;
 use time::Duration;
@@ -18,13 +14,17 @@ use crate::{
     },
     services::auth_service::AuthService,
 };
+use crate::entity::dtos::auth_dto::CurrentUserResponseDto;
+use crate::entity::dtos::user_dto::{ UserDto};
 use crate::entity::responses::app_error::AppError;
 use crate::entity::responses::general_response::GeneralResponse;
+use crate::middleware::auth_middleware::{auth_middleware};
 
-pub fn auth_handler() -> Router<Arc<AppState>> {
+pub fn auth_handler(app_state: Arc<AppState>) -> Router<Arc<AppState>> {
     Router::new()
         .route("/register", post(register))
         .route("/login", post(login))
+        .route("/me", get(current_user).layer( middleware::from_fn_with_state(app_state.clone(), auth_middleware)))
 }
 
 async fn register(
@@ -70,4 +70,21 @@ async fn login(
     let cookie_jar = cookie_jar.add(cookie);
 
     Ok((cookie_jar, Json(response)))
+}
+
+
+async fn current_user(
+    State(app_state): State<Arc<AppState>>,
+    Extension(user): Extension<UserDto>
+) -> Result<Json<CurrentUserResponseDto>, AppError> {
+    let auth_service = AuthService::new(
+        &app_state.db_client,
+        &app_state.config,
+    );
+
+    let response = auth_service
+        .get_current_user(user)
+        .await?;
+
+    Ok(Json(response))
 }

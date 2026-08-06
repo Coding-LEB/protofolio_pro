@@ -12,24 +12,28 @@ pub struct Pagination {
 impl Pagination {
     pub fn new(
         current_page: u32,
-        items_per_page: u64,
+        limit: u32,
+        data_len: usize,
         items_count: i64,
     ) -> Self {
-        let safe_items_per_page = items_per_page.max(1);
-        let safe_items_count = items_count.max(0);
+        let safe_page = current_page.max(1);
+        let safe_count = items_count.max(0);
+        let items_per_page = data_len as u64;
 
-        let number_of_pages = if safe_items_count == 0 {
+        let number_of_pages = if limit == 0 {
+            1
+        } else if safe_count == 0 {
             0
         } else {
-            ((safe_items_count as u64 + safe_items_per_page - 1)
-                / safe_items_per_page) as u32
+            ((safe_count as u64 + limit as u64 - 1)
+                / limit as u64) as u32
         };
 
         Self {
-            current_page: current_page.max(1),
+            current_page: safe_page,
             number_of_pages,
-            items_per_page: safe_items_per_page,
-            items_count: safe_items_count,
+            items_per_page,
+            items_count: safe_count,
         }
     }
 }

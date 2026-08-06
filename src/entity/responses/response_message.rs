@@ -90,3 +90,9 @@ impl fmt::Display for ResponseMessage {
         formatter.write_str(&self.message())
     }
 }
+
+impl From<ResponseMessage> for String {
+    fn from(message: ResponseMessage) -> Self {
+        message.to_string()
+    }
+}
