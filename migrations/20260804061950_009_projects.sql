@@ -5,6 +5,13 @@ CREATE TABLE IF NOT EXISTS projects (
     status VARCHAR(30) NOT NULL DEFAULT 'draft',
     featured BOOLEAN NOT NULL DEFAULT FALSE,
     display_order INTEGER NOT NULL DEFAULT 0,
+    title VARCHAR(200) NOT NULL,
+    short_description TEXT NOT NULL,
+    full_description TEXT,
+    role VARCHAR(150),
+    challenge TEXT,
+    solution TEXT,
+    results TEXT,
     start_date DATE,
     end_date DATE,
     repository_url TEXT,
@@ -13,5 +20,8 @@ CREATE TABLE IF NOT EXISTS projects (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT projects_status_check
-        CHECK (status IN ('draft', 'published', 'archived'))
+        CHECK (status IN ('draft', 'published', 'archived')),
+
+    CONSTRAINT projects_dates_check
+    CHECK (end_date IS NULL OR start_date IS NULL OR end_date >= start_date)
 );
