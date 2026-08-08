@@ -11,3 +11,7 @@ CREATE TABLE IF NOT EXISTS project_images (
     mime_type VARCHAR(100) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS project_images_one_cover_per_project
+ON project_images (project_id)
+WHERE is_cover;

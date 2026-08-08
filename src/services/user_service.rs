@@ -186,6 +186,18 @@ impl<'a> UserService<'a> {
         &self,
         user_id: Uuid,
     ) -> Result<GeneralResponse, AppError> {
+        let user = self
+            .db_client
+            .find_user_by_id(user_id)
+            .await?
+            .ok_or_else(|| {
+                AppError::not_found(
+                    ResponseMessage::NotFound,
+                )
+            })?;
+
+        let old_avatar = user.avatar.clone();
+
         let deleted = self
             .db_client
             .delete_user(user_id)
@@ -195,6 +207,13 @@ impl<'a> UserService<'a> {
             return Err(AppError::not_found(
                 ResponseMessage::NotFound,
             ));
+        }
+
+        if let Some(old_avatar_path) = old_avatar {
+            if let Err(error) = fs::remove_file(Path::new(&old_avatar_path)).await
+            {
+                tracing::warn!("Failed to remove old avatar: {:?}",error);
+            }
         }
 
         Ok(GeneralResponse::success(

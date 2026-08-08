@@ -22,6 +22,9 @@ pub enum ResponseMessage {
     InvalidFileType,
     FileTooLarge,
     FileStorageError,
+    InvalidYoutubeUrl,
+    InvalidProjectStatus,
+    InvalidProjectDates,
 }
 
 impl ResponseMessage {
@@ -92,6 +95,15 @@ impl ResponseMessage {
             }
             Self::FileStorageError => {
                 "Failed to store the file.".to_string()
+            }
+            Self::InvalidYoutubeUrl => {
+                "A valid YouTube URL is required.".to_string()
+            }
+            Self::InvalidProjectStatus => {
+                "Project status must be draft, published, or archived.".to_string()
+            }
+            Self::InvalidProjectDates => {
+                "Project end date cannot be before start date.".to_string()
             }
         }
     }

@@ -3,6 +3,7 @@ use axum::{middleware, Router};
 use crate::config::app_state::AppState;
 use crate::handlers::auth_handler::auth_handler;
 use crate::handlers::profile_handler::profile_handler;
+use crate::handlers::project_handler::project_handler;
 use crate::handlers::role_handler::role_handler;
 use crate::handlers::skill_handler::skill_handler;
 use crate::handlers::user_handler::user_handler;
@@ -28,5 +29,6 @@ pub fn create_api_router(app_state: Arc<AppState>) -> Router<Arc<AppState>> {
         .nest("/users", protect_router(user_handler(app_state.clone()), app_state.clone()))
         .nest("/profile", profile_handler(app_state.clone()))
         .nest("/skills", skill_handler(app_state.clone()))
+        .nest("/projects", project_handler(app_state.clone()))
 }
 
